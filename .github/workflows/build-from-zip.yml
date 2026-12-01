@@ -18,9 +18,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      
       - name: Extract Android project
         run: unzip -o LumaTalesStudio-Updated-Project.zip -d .
 
+      - name: Verify new LumaTales files
+        run: |
+          test -f app/src/main/assets/index.html
+          grep -q "masterPhoto" app/src/main/assets/index.html
+          grep -q "Projelerim" app/src/main/assets/index.html
+          echo "NEW LUMATALES FILES VERIFIED"
+          
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
