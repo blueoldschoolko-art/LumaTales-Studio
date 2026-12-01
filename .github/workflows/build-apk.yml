@@ -4,6 +4,8 @@ name: Build LumaTales Studio APK
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - 'LumaTalesStudio-Android-Project.zip'
       - '.github/workflows/build-apk.yml'
@@ -16,13 +18,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get project files
+      - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Extract Android project ZIP
-        run: |
-          mkdir project
-          unzip -o LumaTalesStudio-Android-Project.zip -d project
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -30,19 +27,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      - name: Extract Android project
+        run: |
+          unzip -q LumaTalesStudio-Android-Project.zip -d project
+
       - name: Build APK
         working-directory: project
         run: gradle --no-daemon assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: LumaTalesStudio-debug-apk
